@@ -1,0 +1,138 @@
+<div class="dashboard">
+  <div class="welcome-banner">
+    <div>
+      <h2>Olá, <%= user.nome.split(' ')[0] %> 👋</h2>
+      <p><%= new Date().toLocaleDateString('pt-BR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) %></p>
+    </div>
+    <a href="/sessoes/nova" class="btn btn-primary"><i class="fas fa-plus"></i> Nova Sessão</a>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <% if (user.perfil === 'admin') { %>
+    <div class="stat-card teal">
+      <div class="stat-icon"><i class="fas fa-user-md"></i></div>
+      <div class="stat-info">
+        <span class="stat-num"><%= stats.totalTerapeutas %></span>
+        <span class="stat-label">Terapeutas Ativos</span>
+      </div>
+    </div>
+    <div class="stat-card sage">
+      <div class="stat-icon"><i class="fas fa-users"></i></div>
+      <div class="stat-info">
+        <span class="stat-num"><%= stats.totalPacientes %></span>
+        <span class="stat-label">Total de Pacientes</span>
+      </div>
+    </div>
+    <div class="stat-card rose">
+      <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+      <div class="stat-info">
+        <span class="stat-num"><%= stats.totalSessoes %></span>
+        <span class="stat-label">Sessões Realizadas</span>
+      </div>
+    </div>
+    <div class="stat-card gold">
+      <div class="stat-icon"><i class="fas fa-clock"></i></div>
+      <div class="stat-info">
+        <span class="stat-num"><%= stats.sessoesHoje %></span>
+        <span class="stat-label">Sessões Hoje</span>
+      </div>
+    </div>
+    <% } else { %>
+    <div class="stat-card teal">
+      <div class="stat-icon"><i class="fas fa-users"></i></div>
+      <div class="stat-info">
+        <span class="stat-num"><%= stats.meusPacientes %></span>
+        <span class="stat-label">Pacientes Ativos</span>
+      </div>
+    </div>
+    <div class="stat-card sage">
+      <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+      <div class="stat-info">
+        <span class="stat-num"><%= stats.totalSessoes %></span>
+        <span class="stat-label">Total de Sessões</span>
+      </div>
+    </div>
+    <div class="stat-card gold">
+      <div class="stat-icon"><i class="fas fa-clock"></i></div>
+      <div class="stat-info">
+        <span class="stat-num"><%= stats.sessoesHoje %></span>
+        <span class="stat-label">Sessões Hoje</span>
+      </div>
+    </div>
+    <% } %>
+  </div>
+
+  <div class="dash-grid">
+    <!-- Sessões recentes -->
+    <div class="dash-card">
+      <div class="dash-card-header">
+        <h3><i class="fas fa-history"></i> Sessões Recentes</h3>
+        <a href="/terapeuta/sessoes" class="link-sm">Ver todas →</a>
+      </div>
+      <% if (stats.sessoesRecentes && stats.sessoesRecentes.length > 0) { %>
+      <div class="session-list">
+        <% stats.sessoesRecentes.forEach(s => { %>
+        <a href="/sessoes/<%= s._id %>" class="session-item">
+          <div class="session-avatar"><%= s.paciente ? s.paciente.nome.charAt(0) : '?' %></div>
+          <div class="session-info">
+            <strong><%= s.paciente ? s.paciente.nome : 'Paciente removido' %></strong>
+            <span><%= new Date(s.data).toLocaleDateString('pt-BR') %> · Sessão #<%= s.numero %></span>
+          </div>
+          <span class="session-badge <%= s.status %>"><%= s.status %></span>
+        </a>
+        <% }) %>
+      </div>
+      <% } else { %>
+      <div class="empty-state"><i class="fas fa-calendar"></i><p>Nenhuma sessão registrada ainda.</p></div>
+      <% } %>
+    </div>
+
+    <!-- Pacientes / Terapeutas -->
+    <div class="dash-card">
+      <% if (user.perfil === 'admin') { %>
+      <div class="dash-card-header">
+        <h3><i class="fas fa-user-md"></i> Terapeutas Recentes</h3>
+        <a href="/admin/terapeutas" class="link-sm">Gerenciar →</a>
+      </div>
+      <% if (stats.terapeutasRecentes && stats.terapeutasRecentes.length > 0) { %>
+      <div class="session-list">
+        <% stats.terapeutasRecentes.forEach(t => { %>
+        <div class="session-item">
+          <div class="session-avatar"><%= t.nome.charAt(0) %></div>
+          <div class="session-info">
+            <strong><%= t.nome %></strong>
+            <span><%= t.especialidade || 'Sem especialidade' %> · CRP: <%= t.crp || 'N/A' %></span>
+          </div>
+          <span class="session-badge <%= t.ativo ? 'realizada' : 'cancelada' %>"><%= t.ativo ? 'ativo' : 'inativo' %></span>
+        </div>
+        <% }) %>
+      </div>
+      <% } else { %>
+      <div class="empty-state"><i class="fas fa-user-md"></i><p>Nenhum terapeuta cadastrado.</p><a href="/admin/terapeutas/novo" class="btn btn-sm btn-primary">Adicionar</a></div>
+      <% } %>
+      <% } else { %>
+      <div class="dash-card-header">
+        <h3><i class="fas fa-users"></i> Meus Pacientes</h3>
+        <a href="/pacientes" class="link-sm">Ver todos →</a>
+      </div>
+      <% if (stats.pacientesAtivos && stats.pacientesAtivos.length > 0) { %>
+      <div class="session-list">
+        <% stats.pacientesAtivos.forEach(p => { %>
+        <a href="/pacientes/<%= p._id %>" class="session-item">
+          <div class="session-avatar"><%= p.nome.charAt(0) %></div>
+          <div class="session-info">
+            <strong><%= p.nome %></strong>
+            <span>Paciente ativo</span>
+          </div>
+          <i class="fas fa-chevron-right" style="color:var(--text-muted)"></i>
+        </a>
+        <% }) %>
+      </div>
+      <% } else { %>
+      <div class="empty-state"><i class="fas fa-users"></i><p>Nenhum paciente ainda.</p><a href="/pacientes/novo" class="btn btn-sm btn-primary">Cadastrar</a></div>
+      <% } %>
+      <% } %>
+    </div>
+  </div>
+</div>

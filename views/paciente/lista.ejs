@@ -1,0 +1,56 @@
+<div class="page-header">
+  <div>
+    <h2>Pacientes</h2>
+    <p class="page-subtitle">Gerencie os pacientes da clínica</p>
+  </div>
+  <a href="/pacientes/novo" class="btn btn-primary"><i class="fas fa-plus"></i> Novo Paciente</a>
+</div>
+
+<!-- Filtros -->
+<div class="filter-bar">
+  <form action="/pacientes" method="GET" class="filter-form">
+    <div class="input-icon">
+      <i class="fas fa-search"></i>
+      <input type="text" name="busca" placeholder="Buscar paciente..." value="<%= busca %>">
+    </div>
+    <select name="status">
+      <option value="">Todos os status</option>
+      <option value="ativo" <%= filtroStatus === 'ativo' ? 'selected' : '' %>>Ativo</option>
+      <option value="inativo" <%= filtroStatus === 'inativo' ? 'selected' : '' %>>Inativo</option>
+      <option value="alta" <%= filtroStatus === 'alta' ? 'selected' : '' %>>Alta</option>
+      <option value="encaminhado" <%= filtroStatus === 'encaminhado' ? 'selected' : '' %>>Encaminhado</option>
+    </select>
+    <button type="submit" class="btn btn-secondary"><i class="fas fa-filter"></i> Filtrar</button>
+    <a href="/pacientes" class="btn btn-ghost">Limpar</a>
+  </form>
+</div>
+
+<% if (pacientes.length === 0) { %>
+<div class="empty-state large">
+  <i class="fas fa-users"></i>
+  <h3>Nenhum paciente encontrado</h3>
+  <p>Cadastre o primeiro paciente para começar.</p>
+  <a href="/pacientes/novo" class="btn btn-primary">Cadastrar Paciente</a>
+</div>
+<% } else { %>
+<div class="pacientes-grid">
+  <% pacientes.forEach(p => { %>
+  <div class="paciente-card">
+    <div class="paciente-card-top">
+      <div class="paciente-avatar"><%= p.nome.charAt(0).toUpperCase() %></div>
+      <span class="status-badge <%= p.status %>"><%= p.status %></span>
+    </div>
+    <div class="paciente-card-info">
+      <h4><%= p.nome %></h4>
+      <p><i class="fas fa-user-md"></i> <%= p.terapeuta ? p.terapeuta.nome : '—' %></p>
+      <% if (p.telefone) { %><p><i class="fas fa-phone"></i> <%= p.telefone %></p><% } %>
+      <% if (p.email) { %><p><i class="fas fa-envelope"></i> <%= p.email %></p><% } %>
+    </div>
+    <div class="paciente-card-actions">
+      <a href="/pacientes/<%= p._id %>" class="btn btn-sm btn-secondary">Ver Perfil</a>
+      <a href="/sessoes/nova?paciente=<%= p._id %>" class="btn btn-sm btn-primary">+ Sessão</a>
+    </div>
+  </div>
+  <% }) %>
+</div>
+<% } %>

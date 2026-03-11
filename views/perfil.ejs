@@ -1,0 +1,59 @@
+<div class="page-header">
+  <h2>Meu Perfil</h2>
+</div>
+
+<div class="form-container narrow">
+  <div class="perfil-hero">
+    <div class="perfil-avatar-big"><%= user.nome.charAt(0).toUpperCase() %></div>
+    <h3><%= user.nome %></h3>
+    <span class="badge-perfil <%= user.perfil %>"><%= user.perfil === 'admin' ? 'Administrador' : 'Terapeuta' %></span>
+  </div>
+
+  <form action="/perfil" method="POST" class="form-styled">
+    <div class="form-section">
+      <h3 class="form-section-title"><i class="fas fa-user"></i> Dados Pessoais</h3>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Nome</label>
+          <input type="text" name="nome" value="<%= user.nome %>" required>
+        </div>
+        <div class="form-group full">
+          <label>Email</label>
+          <input type="email" value="<%= user.email %>" disabled class="input-disabled">
+        </div>
+        <div class="form-group">
+          <label>Telefone</label>
+          <input type="text" name="telefone" value="<%= user.telefone || '' %>">
+        </div>
+        <% if (user.perfil === 'terapeuta') { %>
+        <div class="form-group">
+          <label>Especialidade</label>
+          <input type="text" name="especialidade" value="<%= user.especialidade || '' %>">
+        </div>
+        <div class="form-group">
+          <label>CRP</label>
+          <input type="text" name="crp" value="<%= user.crp || '' %>">
+        </div>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3 class="form-section-title"><i class="fas fa-lock"></i> Alterar Senha</h3>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Senha Atual</label>
+          <input type="password" name="senhaAtual" placeholder="Digite a senha atual">
+        </div>
+        <div class="form-group">
+          <label>Nova Senha</label>
+          <input type="password" name="novaSenha" placeholder="Nova senha (mín. 6 caracteres)" minlength="6">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Salvar Alterações</button>
+    </div>
+  </form>
+</div>

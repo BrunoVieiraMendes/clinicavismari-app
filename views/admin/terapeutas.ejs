@@ -1,0 +1,56 @@
+<div class="page-header">
+  <div>
+    <h2>Terapeutas</h2>
+    <p class="page-subtitle">Gerencie os terapeutas da clínica</p>
+  </div>
+  <a href="/admin/terapeutas/novo" class="btn btn-primary"><i class="fas fa-plus"></i> Novo Terapeuta</a>
+</div>
+
+<% if (terapeutas.length === 0) { %>
+<div class="empty-state large">
+  <i class="fas fa-user-md"></i>
+  <h3>Nenhum terapeuta cadastrado</h3>
+  <a href="/admin/terapeutas/novo" class="btn btn-primary">Cadastrar Terapeuta</a>
+</div>
+<% } else { %>
+<div class="table-container">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Nome</th>
+        <th>Email</th>
+        <th>Especialidade</th>
+        <th>CRP</th>
+        <th>Pacientes</th>
+        <th>Sessões</th>
+        <th>Status</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% terapeutas.forEach(t => { %>
+      <tr>
+        <td>
+          <div class="table-user">
+            <div class="user-av-sm"><%= t.nome.charAt(0) %></div>
+            <strong><%= t.nome %></strong>
+          </div>
+        </td>
+        <td><%= t.email %></td>
+        <td><%= t.especialidade || '—' %></td>
+        <td><%= t.crp || '—' %></td>
+        <td><span class="badge-num"><%= t.totalPacientes %></span></td>
+        <td><span class="badge-num"><%= t.totalSessoes %></span></td>
+        <td><span class="session-badge <%= t.ativo ? 'realizada' : 'cancelada' %>"><%= t.ativo ? 'Ativo' : 'Inativo' %></span></td>
+        <td>
+          <a href="/admin/terapeutas/<%= t._id %>/editar" class="btn btn-xs btn-secondary">Editar</a>
+          <form action="/admin/terapeutas/<%= t._id %>?_method=DELETE" method="POST" style="display:inline" onsubmit="return confirm('Remover terapeuta?')">
+            <button type="submit" class="btn btn-xs btn-danger">Remover</button>
+          </form>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } %>

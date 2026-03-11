@@ -1,0 +1,127 @@
+<div class="page-header">
+  <div>
+    <a href="/pacientes" class="btn-back"><i class="fas fa-arrow-left"></i> Voltar</a>
+    <h2><%= paciente ? 'Editar Paciente' : 'Novo Paciente' %></h2>
+  </div>
+</div>
+
+<div class="form-container">
+  <form action="<%= paciente ? `/pacientes/${paciente._id}?_method=PUT` : '/pacientes' %>" method="POST" class="form-styled">
+
+    <!-- Dados Pessoais -->
+    <div class="form-section">
+      <h3 class="form-section-title"><i class="fas fa-user"></i> Dados Pessoais</h3>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Nome Completo *</label>
+          <input type="text" name="nome" value="<%= paciente ? paciente.nome : '' %>" required placeholder="Nome do paciente">
+        </div>
+        <div class="form-group">
+          <label>Data de Nascimento</label>
+          <input type="date" name="dataNascimento" value="<%= paciente && paciente.dataNascimento ? new Date(paciente.dataNascimento).toISOString().split('T')[0] : '' %>">
+        </div>
+        <div class="form-group">
+          <label>CPF</label>
+          <input type="text" name="cpf" value="<%= paciente ? paciente.cpf || '' : '' %>" placeholder="000.000.000-00">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" name="email" value="<%= paciente ? paciente.email || '' : '' %>" placeholder="paciente@email.com">
+        </div>
+        <div class="form-group">
+          <label>Telefone</label>
+          <input type="text" name="telefone" value="<%= paciente ? paciente.telefone || '' : '' %>" placeholder="(11) 99999-9999">
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select name="status">
+            <option value="ativo" <%= !paciente || paciente.status === 'ativo' ? 'selected' : '' %>>Ativo</option>
+            <option value="inativo" <%= paciente && paciente.status === 'inativo' ? 'selected' : '' %>>Inativo</option>
+            <option value="alta" <%= paciente && paciente.status === 'alta' ? 'selected' : '' %>>Alta</option>
+            <option value="encaminhado" <%= paciente && paciente.status === 'encaminhado' ? 'selected' : '' %>>Encaminhado</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Endereço -->
+    <div class="form-section">
+      <h3 class="form-section-title"><i class="fas fa-map-marker-alt"></i> Endereço</h3>
+      <div class="form-grid">
+        <div class="form-group" style="flex:2">
+          <label>Rua</label>
+          <input type="text" name="endereco[rua]" value="<%= paciente && paciente.endereco ? paciente.endereco.rua || '' : '' %>">
+        </div>
+        <div class="form-group">
+          <label>Número</label>
+          <input type="text" name="endereco[numero]" value="<%= paciente && paciente.endereco ? paciente.endereco.numero || '' : '' %>">
+        </div>
+        <div class="form-group">
+          <label>Bairro</label>
+          <input type="text" name="endereco[bairro]" value="<%= paciente && paciente.endereco ? paciente.endereco.bairro || '' : '' %>">
+        </div>
+        <div class="form-group">
+          <label>Cidade</label>
+          <input type="text" name="endereco[cidade]" value="<%= paciente && paciente.endereco ? paciente.endereco.cidade || '' : '' %>">
+        </div>
+        <div class="form-group">
+          <label>Estado</label>
+          <input type="text" name="endereco[estado]" value="<%= paciente && paciente.endereco ? paciente.endereco.estado || '' : '' %>">
+        </div>
+        <div class="form-group">
+          <label>CEP</label>
+          <input type="text" name="endereco[cep]" value="<%= paciente && paciente.endereco ? paciente.endereco.cep || '' : '' %>">
+        </div>
+      </div>
+    </div>
+
+    <!-- Contato Emergência -->
+    <div class="form-section">
+      <h3 class="form-section-title"><i class="fas fa-phone-alt"></i> Contato de Emergência</h3>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nome</label>
+          <input type="text" name="contatoEmergencia[nome]" value="<%= paciente && paciente.contatoEmergencia ? paciente.contatoEmergencia.nome || '' : '' %>">
+        </div>
+        <div class="form-group">
+          <label>Telefone</label>
+          <input type="text" name="contatoEmergencia[telefone]" value="<%= paciente && paciente.contatoEmergencia ? paciente.contatoEmergencia.telefone || '' : '' %>">
+        </div>
+        <div class="form-group">
+          <label>Relação</label>
+          <input type="text" name="contatoEmergencia[relacao]" value="<%= paciente && paciente.contatoEmergencia ? paciente.contatoEmergencia.relacao || '' : '' %>" placeholder="ex: Mãe, cônjuge...">
+        </div>
+      </div>
+    </div>
+
+    <!-- Histórico Clínico -->
+    <div class="form-section">
+      <h3 class="form-section-title"><i class="fas fa-notes-medical"></i> Histórico Clínico</h3>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Motivo da Consulta</label>
+          <textarea name="motivoConsulta" rows="3" placeholder="Descreva o motivo principal da consulta..."><%= paciente ? paciente.motivoConsulta || '' : '' %></textarea>
+        </div>
+        <div class="form-group full">
+          <label>Histórico Médico</label>
+          <textarea name="historicoMedico" rows="3" placeholder="Diagnósticos, internações, cirurgias relevantes..."><%= paciente ? paciente.historicoMedico || '' : '' %></textarea>
+        </div>
+        <div class="form-group full">
+          <label>Medicamentos em Uso</label>
+          <textarea name="medicamentos" rows="2" placeholder="Liste os medicamentos atuais..."><%= paciente ? paciente.medicamentos || '' : '' %></textarea>
+        </div>
+        <div class="form-group full">
+          <label>Observações Gerais</label>
+          <textarea name="observacoes" rows="3" placeholder="Outras observações importantes..."><%= paciente ? paciente.observacoes || '' : '' %></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <a href="/pacientes" class="btn btn-ghost">Cancelar</a>
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-save"></i> <%= paciente ? 'Salvar Alterações' : 'Cadastrar Paciente' %>
+      </button>
+    </div>
+  </form>
+</div>

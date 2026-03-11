@@ -1,0 +1,69 @@
+<div class="page-header">
+  <div>
+    <h2>Sessões</h2>
+    <p class="page-subtitle">Histórico completo de sessões</p>
+  </div>
+  <a href="/sessoes/nova" class="btn btn-primary"><i class="fas fa-plus"></i> Nova Sessão</a>
+</div>
+
+<div class="filter-bar">
+  <form action="/terapeuta/sessoes" method="GET" class="filter-form">
+    <select name="paciente">
+      <option value="">Todos os pacientes</option>
+      <% pacientes.forEach(p => { %>
+      <option value="<%= p._id %>" <%= filtros.paciente === p._id.toString() ? 'selected' : '' %>><%= p.nome %></option>
+      <% }) %>
+    </select>
+    <select name="status">
+      <option value="">Todos os status</option>
+      <option value="realizada" <%= filtros.status === 'realizada' ? 'selected' : '' %>>Realizada</option>
+      <option value="falta" <%= filtros.status === 'falta' ? 'selected' : '' %>>Falta</option>
+      <option value="cancelada" <%= filtros.status === 'cancelada' ? 'selected' : '' %>>Cancelada</option>
+    </select>
+    <button type="submit" class="btn btn-secondary"><i class="fas fa-filter"></i> Filtrar</button>
+    <a href="/terapeuta/sessoes" class="btn btn-ghost">Limpar</a>
+  </form>
+</div>
+
+<% if (sessoes.length === 0) { %>
+<div class="empty-state large">
+  <i class="fas fa-calendar"></i>
+  <h3>Nenhuma sessão encontrada</h3>
+</div>
+<% } else { %>
+<div class="table-container">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Paciente</th>
+        <th>Data</th>
+        <th>Tipo</th>
+        <th>Humor</th>
+        <th>Status</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% sessoes.forEach(s => { %>
+      <tr>
+        <td><strong><%= s.numero %></strong></td>
+        <td><%= s.paciente ? s.paciente.nome : '—' %></td>
+        <td><%= new Date(s.data).toLocaleDateString('pt-BR') %></td>
+        <td><span class="badge-neutral"><%= s.tipo %></span></td>
+        <td>
+          <% if (s.humorFim) { %>
+          <div class="humor-mini"><div class="humor-fill" style="width:<%= s.humorFim*10 %>%"></div><span><%= s.humorFim %></span></div>
+          <% } else { %>—<% } %>
+        </td>
+        <td><span class="session-badge <%= s.status %>"><%= s.status %></span></td>
+        <td>
+          <a href="/sessoes/<%= s._id %>" class="btn btn-xs btn-secondary">Ver</a>
+          <a href="/sessoes/<%= s._id %>/editar" class="btn btn-xs btn-ghost">Editar</a>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } %>

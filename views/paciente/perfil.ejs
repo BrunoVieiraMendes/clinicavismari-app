@@ -1,0 +1,139 @@
+<div class="page-header">
+  <div>
+    <a href="/pacientes" class="btn-back"><i class="fas fa-arrow-left"></i> Voltar</a>
+    <h2><%= paciente.nome %></h2>
+  </div>
+  <div class="header-actions">
+    <a href="/sessoes/nova?paciente=<%= paciente._id %>" class="btn btn-primary"><i class="fas fa-plus"></i> Nova Sessão</a>
+    <a href="/pacientes/<%= paciente._id %>/editar" class="btn btn-secondary"><i class="fas fa-edit"></i> Editar</a>
+    <form action="/pacientes/<%= paciente._id %>?_method=DELETE" method="POST" onsubmit="return confirm('Remover paciente e todas as suas sessões?')">
+      <button type="submit" class="btn btn-danger"><i class="fas fa-trash"></i></button>
+    </form>
+  </div>
+</div>
+
+<div class="perfil-grid">
+  <!-- Coluna esquerda -->
+  <div class="perfil-sidebar">
+    <div class="perfil-card">
+      <div class="perfil-avatar-big"><%= paciente.nome.charAt(0).toUpperCase() %></div>
+      <h3><%= paciente.nome %></h3>
+      <span class="status-badge <%= paciente.status %>"><%= paciente.status %></span>
+      <div class="perfil-meta">
+        <% if (paciente.dataNascimento) { %>
+        <p><i class="fas fa-birthday-cake"></i> <%= new Date(paciente.dataNascimento).toLocaleDateString('pt-BR') %></p>
+        <% } %>
+        <% if (paciente.telefone) { %><p><i class="fas fa-phone"></i> <%= paciente.telefone %></p><% } %>
+        <% if (paciente.email) { %><p><i class="fas fa-envelope"></i> <%= paciente.email %></p><% } %>
+        <% if (paciente.cpf) { %><p><i class="fas fa-id-card"></i> <%= paciente.cpf %></p><% } %>
+        <p><i class="fas fa-user-md"></i> <%= paciente.terapeuta ? paciente.terapeuta.nome : '—' %></p>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="mini-stats">
+      <div class="mini-stat">
+        <span class="mini-num"><%= totalSessoes %></span>
+        <span class="mini-label">Sessões</span>
+      </div>
+      <div class="mini-stat">
+        <span class="mini-num"><%= mediaHumor || '—' %></span>
+        <span class="mini-label">Humor Médio</span>
+      </div>
+    </div>
+
+    <!-- Documentos -->
+    <div class="doc-card">
+      <h4><i class="fas fa-paperclip"></i> Documentos</h4>
+      <% if (paciente.documentos && paciente.documentos.length > 0) { %>
+        <% paciente.documentos.forEach(doc => { %>
+        <a href="/uploads/docs/<%= doc.arquivo %>" target="_blank" class="doc-item">
+          <i class="fas fa-file"></i> <%= doc.nome %>
+        </a>
+        <% }) %>
+      <% } else { %>
+        <p class="text-muted small">Nenhum documento</p>
+      <% } %>
+      <form action="/pacientes/<%= paciente._id %>/documentos" method="POST" enctype="multipart/form-data" class="doc-upload">
+        <input type="text" name="nome" placeholder="Nome do documento">
+        <input type="file" name="arquivo" accept=".pdf,.doc,.docx,.jpg,.png">
+        <button type="submit" class="btn btn-sm btn-secondary">Enviar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Coluna direita -->
+  <div class="perfil-main">
+    <!-- Histórico clínico -->
+    <div class="info-card">
+      <h4><i class="fas fa-notes-medical"></i> Histórico Clínico</h4>
+      <div class="info-grid">
+        <% if (paciente.motivoConsulta) { %>
+        <div class="info-item full">
+          <label>Motivo da Consulta</label>
+          <p><%= paciente.motivoConsulta %></p>
+        </div>
+        <% } %>
+        <% if (paciente.historicoMedico) { %>
+        <div class="info-item full">
+          <label>Histórico Médico</label>
+          <p><%= paciente.historicoMedico %></p>
+        </div>
+        <% } %>
+        <% if (paciente.medicamentos) { %>
+        <div class="info-item">
+          <label>Medicamentos</label>
+          <p><%= paciente.medicamentos %></p>
+        </div>
+        <% } %>
+        <% if (paciente.observacoes) { %>
+        <div class="info-item">
+          <label>Observações</label>
+          <p><%= paciente.observacoes %></p>
+        </div>
+        <% } %>
+        <% if (!paciente.motivoConsulta && !paciente.historicoMedico && !paciente.medicamentos) { %>
+        <p class="text-muted">Nenhum histórico registrado. <a href="/pacientes/<%= paciente._id %>/editar">Editar paciente</a></p>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Sessões -->
+    <div class="info-card">
+      <div class="info-card-header">
+        <h4><i class="fas fa-calendar-check"></i> Histórico de Sessões</h4>
+        <a href="/sessoes/nova?paciente=<%= paciente._id %>" class="btn btn-sm btn-primary">+ Sessão</a>
+      </div>
+      <% if (sessoes.length === 0) { %>
+      <div class="empty-state"><i class="fas fa-calendar"></i><p>Nenhuma sessão registrada</p></div>
+      <% } else { %>
+      <div class="sessoes-timeline">
+        <% sessoes.forEach(s => { %>
+        <a href="/sessoes/<%= s._id %>" class="sessao-timeline-item">
+          <div class="timeline-dot <%= s.status %>"></div>
+          <div class="timeline-content">
+            <div class="timeline-header">
+              <strong>Sessão #<%= s.numero %></strong>
+              <span class="timeline-date"><%= new Date(s.data).toLocaleDateString('pt-BR') %></span>
+              <span class="session-badge <%= s.status %>"><%= s.status %></span>
+            </div>
+            <p class="timeline-preview"><%= s.conteudoSessao ? s.conteudoSessao.substring(0, 100) + (s.conteudoSessao.length > 100 ? '...' : '') : '' %></p>
+            <% if (s.humorFim) { %>
+            <div class="humor-bar">
+              <span>Humor: </span>
+              <div class="humor-dots">
+                <% for (let i = 1; i <= 10; i++) { %>
+                <div class="hdot <%= i <= s.humorFim ? 'filled' : '' %>"></div>
+                <% } %>
+              </div>
+              <span class="humor-num"><%= s.humorFim %>/10</span>
+            </div>
+            <% } %>
+          </div>
+        </a>
+        <% }) %>
+      </div>
+      <% } %>
+    </div>
+  </div>
+</div>

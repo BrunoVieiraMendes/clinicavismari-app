@@ -1,0 +1,164 @@
+<div class="page-header">
+  <div>
+    <a href="javascript:history.back()" class="btn-back"><i class="fas fa-arrow-left"></i> Voltar</a>
+    <h2><%= sessao ? `Editar Sessão #${sessao.numero}` : 'Nova Sessão' %></h2>
+  </div>
+</div>
+
+<div class="form-container">
+  <form action="<%= sessao ? `/sessoes/${sessao._id}?_method=PUT` : '/sessoes' %>" method="POST" enctype="multipart/form-data" class="form-styled">
+
+    <!-- Informações básicas -->
+    <div class="form-section">
+      <h3 class="form-section-title"><i class="fas fa-info-circle"></i> Informações da Sessão</h3>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Paciente *</label>
+          <select name="paciente" required>
+            <option value="">Selecione o paciente...</option>
+            <% pacientes.forEach(p => { %>
+            <option value="<%= p._id %>" <%= pacienteSelecionado && pacienteSelecionado.toString() === p._id.toString() ? 'selected' : '' %>><%= p.nome %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Data da Sessão *</label>
+          <input type="datetime-local" name="data" required value="<%= sessao ? new Date(sessao.data).toISOString().slice(0,16) : new Date().toISOString().slice(0,16) %>">
+        </div>
+        <div class="form-group">
+          <label>Duração (minutos)</label>
+          <input type="number" name="duracao" value="<%= sessao ? sessao.duracao : 50 %>" min="10" max="180">
+        </div>
+        <div class="form-group">
+          <label>Modalidade</label>
+          <select name="tipo">
+            <option value="presencial" <%= !sessao || sessao.tipo === 'presencial' ? 'selected' : '' %>>Presencial</option>
+            <option value="online" <%= sessao && sessao.tipo === 'online' ? 'selected' : '' %>>Online</option>
+            <option value="domiciliar" <%= sessao && sessao.tipo === 'domiciliar' ? 'selected' : '' %>>Domiciliar</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select name="status">
+            <option value="realizada" <%= !sessao || sessao.status === 'realizada' ? 'selected' : '' %>>Realizada</option>
+            <option value="falta" <%= sessao && sessao.status === 'falta' ? 'selected' : '' %>>Falta</option>
+            <option value="cancelada" <%= sessao && sessao.status === 'cancelada' ? 'selected' : '' %>>Cancelada</option>
+            <option value="remarcada" <%= sessao && sessao.status === 'remarcada' ? 'selected' : '' %>>Remarcada</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Conteúdo -->
+    <div class="form-section">
+      <h3 class="form-section-title"><i class="fas fa-file-alt"></i> Andamento da Sessão</h3>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Queixa Principal</label>
+          <input type="text" name="queixaPrincipal" value="<%= sessao ? sessao.queixaPrincipal || '' : '' %>" placeholder="O que trouxe o paciente nesta sessão?">
+        </div>
+        <div class="form-group full">
+          <label>Conteúdo da Sessão *</label>
+          <textarea name="conteudoSessao" rows="6" required placeholder="Descreva detalhadamente o que foi trabalhado na sessão..."><%= sessao ? sessao.conteudoSessao || '' : '' %></textarea>
+        </div>
+        <div class="form-group">
+          <label>Técnicas Utilizadas</label>
+          <input type="text" name="tecnicasUtilizadas" value="<%= sessao && sessao.tecnicasUtilizadas ? sessao.tecnicasUtilizadas.join(', ') : '' %>" placeholder="TCC, EMDR, Mindfulness... (separados por vírgula)">
+        </div>
+        <div class="form-group">
+          <label>Temas Abordados</label>
+          <input type="text" name="temasAbordados" value="<%= sessao && sessao.temasAbordados ? sessao.temasAbordados.join(', ') : '' %>" placeholder="Ansiedade, Autoestima... (separados por vírgula)">
+        </div>
+      </div>
+    </div>
+
+    <!-- Estado do paciente -->
+    <div class="form-section">
+      <h3 class="form-section-title"><i class="fas fa-heart"></i> Estado do Paciente</h3>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Humor no Início (1-10)</label>
+          <div class="range-group">
+            <input type="range" name="humorInicio" min="1" max="10" value="<%= sessao ? sessao.humorInicio || 5 : 5 %>" class="range-slider" oninput="this.nextElementSibling.textContent = this.value">
+            <span class="range-val"><%= sessao ? sessao.humorInicio || 5 : 5 %></span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Humor no Fim (1-10)</label>
+          <div class="range-group">
+            <input type="range" name="humorFim" min="1" max="10" value="<%= sessao ? sessao.humorFim || 5 : 5 %>" class="range-slider" oninput="this.nextElementSibling.textContent = this.value">
+            <span class="range-val"><%= sessao ? sessao.humorFim || 5 : 5 %></span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Nível de Ansiedade (1-10)</label>
+          <div class="range-group">
+            <input type="range" name="nivelAnsiedade" min="1" max="10" value="<%= sessao ? sessao.nivelAnsiedade || 5 : 5 %>" class="range-slider" oninput="this.nextElementSibling.textContent = this.value">
+            <span class="range-val"><%= sessao ? sessao.nivelAnsiedade || 5 : 5 %></span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Engajamento (1-10)</label>
+          <div class="range-group">
+            <input type="range" name="nivelEngajamento" min="1" max="10" value="<%= sessao ? sessao.nivelEngajamento || 5 : 5 %>" class="range-slider" oninput="this.nextElementSibling.textContent = this.value">
+            <span class="range-val"><%= sessao ? sessao.nivelEngajamento || 5 : 5 %></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Evolução e Plano -->
+    <div class="form-section">
+      <h3 class="form-section-title"><i class="fas fa-chart-line"></i> Evolução e Planejamento</h3>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Evolução Observada</label>
+          <textarea name="evolucaoObservada" rows="3" placeholder="Mudanças, progressos ou regressões observados..."><%= sessao ? sessao.evolucaoObservada || '' : '' %></textarea>
+        </div>
+        <div class="form-group full">
+          <label>Tarefas Passadas</label>
+          <textarea name="tarefasPassadas" rows="2" placeholder="Tarefas para o paciente realizar até a próxima sessão..."><%= sessao ? sessao.tarefasPassadas || '' : '' %></textarea>
+        </div>
+        <div class="form-group">
+          <label>Tarefas Anteriores Cumpridas?</label>
+          <select name="tarefasCumpridas">
+            <option value="na" <%= !sessao || sessao.tarefasCumpridas === 'na' ? 'selected' : '' %>>N/A</option>
+            <option value="sim" <%= sessao && sessao.tarefasCumpridas === 'sim' ? 'selected' : '' %>>Sim</option>
+            <option value="parcial" <%= sessao && sessao.tarefasCumpridas === 'parcial' ? 'selected' : '' %>>Parcialmente</option>
+            <option value="nao" <%= sessao && sessao.tarefasCumpridas === 'nao' ? 'selected' : '' %>>Não</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Planejamento da Próxima Sessão</label>
+          <textarea name="planejamentoProxima" rows="2" placeholder="O que será trabalhado na próxima sessão..."><%= sessao ? sessao.planejamentoProxima || '' : '' %></textarea>
+        </div>
+        <div class="form-group full">
+          <label>Objetivos Terapêuticos</label>
+          <textarea name="objetivos" rows="2" placeholder="Objetivos atuais do processo terapêutico..."><%= sessao ? sessao.objetivos || '' : '' %></textarea>
+        </div>
+        <div class="form-group full">
+          <label><i class="fas fa-lock"></i> Observações Privadas (visíveis só para você)</label>
+          <textarea name="observacoesPrivadas" rows="2" placeholder="Notas internas, hipóteses diagnósticas..."><%= sessao ? sessao.observacoesPrivadas || '' : '' %></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Documentos -->
+    <% if (!sessao) { %>
+    <div class="form-section">
+      <h3 class="form-section-title"><i class="fas fa-paperclip"></i> Documentos da Sessão</h3>
+      <div class="form-group">
+        <label>Anexar Arquivos (máx. 5, 10MB cada)</label>
+        <input type="file" name="arquivos" multiple accept=".pdf,.doc,.docx,.jpg,.png,.txt">
+      </div>
+    </div>
+    <% } %>
+
+    <div class="form-actions">
+      <a href="javascript:history.back()" class="btn btn-ghost">Cancelar</a>
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-save"></i> <%= sessao ? 'Salvar Alterações' : 'Registrar Sessão' %>
+      </button>
+    </div>
+  </form>
+</div>

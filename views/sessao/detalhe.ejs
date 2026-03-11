@@ -1,0 +1,155 @@
+<div class="page-header">
+  <div>
+    <a href="/pacientes/<%= sessao.paciente._id %>" class="btn-back"><i class="fas fa-arrow-left"></i> <%= sessao.paciente.nome %></a>
+    <h2>Sessão #<%= sessao.numero %></h2>
+  </div>
+  <div class="header-actions">
+    <a href="/sessoes/<%= sessao._id %>/editar" class="btn btn-secondary"><i class="fas fa-edit"></i> Editar</a>
+    <form action="/sessoes/<%= sessao._id %>?_method=DELETE" method="POST" onsubmit="return confirm('Remover esta sessão?')">
+      <button type="submit" class="btn btn-danger"><i class="fas fa-trash"></i></button>
+    </form>
+  </div>
+</div>
+
+<!-- Navegação entre sessões -->
+<div class="sessao-nav">
+  <% if (anterior) { %>
+  <a href="/sessoes/<%= anterior._id %>" class="btn btn-ghost btn-sm"><i class="fas fa-chevron-left"></i> Sessão #<%= anterior.numero %></a>
+  <% } else { %><span></span><% } %>
+  <span class="sessao-nav-info"><%= new Date(sessao.data).toLocaleDateString('pt-BR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) %></span>
+  <% if (proxima) { %>
+  <a href="/sessoes/<%= proxima._id %>" class="btn btn-ghost btn-sm">Sessão #<%= proxima.numero %> <i class="fas fa-chevron-right"></i></a>
+  <% } else { %><span></span><% } %>
+</div>
+
+<div class="sessao-detail">
+  <!-- Header card -->
+  <div class="sessao-header-card">
+    <div class="sessao-meta-badges">
+      <span class="session-badge <%= sessao.status %>"><%= sessao.status %></span>
+      <span class="badge-neutral"><i class="fas fa-clock"></i> <%= sessao.duracao %> min</span>
+      <span class="badge-neutral"><i class="fas fa-<%= sessao.tipo === 'online' ? 'video' : sessao.tipo === 'domiciliar' ? 'home' : 'building' %>"></i> <%= sessao.tipo %></span>
+    </div>
+    <div class="sessao-terapeuta">
+      Por <strong><%= sessao.terapeuta.nome %></strong>
+      <% if (sessao.terapeuta.crp) { %> · CRP <%= sessao.terapeuta.crp %><% } %>
+    </div>
+  </div>
+
+  <!-- Indicadores -->
+  <div class="indicadores-grid">
+    <% if (sessao.humorInicio) { %>
+    <div class="indicador">
+      <span class="ind-label">Humor Início</span>
+      <div class="ind-bar"><div class="ind-fill" style="width:<%= sessao.humorInicio * 10 %>%; background: var(--teal)"></div></div>
+      <span class="ind-val"><%= sessao.humorInicio %>/10</span>
+    </div>
+    <% } %>
+    <% if (sessao.humorFim) { %>
+    <div class="indicador">
+      <span class="ind-label">Humor Fim</span>
+      <div class="ind-bar"><div class="ind-fill" style="width:<%= sessao.humorFim * 10 %>%; background: var(--sage)"></div></div>
+      <span class="ind-val"><%= sessao.humorFim %>/10</span>
+    </div>
+    <% } %>
+    <% if (sessao.nivelAnsiedade) { %>
+    <div class="indicador">
+      <span class="ind-label">Ansiedade</span>
+      <div class="ind-bar"><div class="ind-fill" style="width:<%= sessao.nivelAnsiedade * 10 %>%; background: var(--rose)"></div></div>
+      <span class="ind-val"><%= sessao.nivelAnsiedade %>/10</span>
+    </div>
+    <% } %>
+    <% if (sessao.nivelEngajamento) { %>
+    <div class="indicador">
+      <span class="ind-label">Engajamento</span>
+      <div class="ind-bar"><div class="ind-fill" style="width:<%= sessao.nivelEngajamento * 10 %>%; background: var(--gold)"></div></div>
+      <span class="ind-val"><%= sessao.nivelEngajamento %>/10</span>
+    </div>
+    <% } %>
+  </div>
+
+  <div class="sessao-cols">
+    <div class="sessao-col-main">
+      <% if (sessao.queixaPrincipal) { %>
+      <div class="detail-block">
+        <h4><i class="fas fa-comment-medical"></i> Queixa Principal</h4>
+        <p><%= sessao.queixaPrincipal %></p>
+      </div>
+      <% } %>
+
+      <div class="detail-block">
+        <h4><i class="fas fa-file-alt"></i> Conteúdo da Sessão</h4>
+        <p class="detail-text"><%= sessao.conteudoSessao %></p>
+      </div>
+
+      <% if (sessao.evolucaoObservada) { %>
+      <div class="detail-block">
+        <h4><i class="fas fa-chart-line"></i> Evolução Observada</h4>
+        <p><%= sessao.evolucaoObservada %></p>
+      </div>
+      <% } %>
+
+      <% if (sessao.observacoesPrivadas) { %>
+      <div class="detail-block private">
+        <h4><i class="fas fa-lock"></i> Observações Privadas</h4>
+        <p><%= sessao.observacoesPrivadas %></p>
+      </div>
+      <% } %>
+    </div>
+
+    <div class="sessao-col-side">
+      <% if (sessao.tecnicasUtilizadas && sessao.tecnicasUtilizadas.length > 0) { %>
+      <div class="side-block">
+        <h4>Técnicas</h4>
+        <div class="tags">
+          <% sessao.tecnicasUtilizadas.forEach(t => { %><span class="tag teal"><%= t %></span><% }) %>
+        </div>
+      </div>
+      <% } %>
+
+      <% if (sessao.temasAbordados && sessao.temasAbordados.length > 0) { %>
+      <div class="side-block">
+        <h4>Temas</h4>
+        <div class="tags">
+          <% sessao.temasAbordados.forEach(t => { %><span class="tag sage"><%= t %></span><% }) %>
+        </div>
+      </div>
+      <% } %>
+
+      <% if (sessao.tarefasPassadas) { %>
+      <div class="side-block">
+        <h4>Tarefas Passadas</h4>
+        <p class="small"><%= sessao.tarefasPassadas %></p>
+        <% if (sessao.tarefasCumpridas !== 'na') { %>
+        <span class="badge-tarefa <%= sessao.tarefasCumpridas %>">
+          <%= sessao.tarefasCumpridas === 'sim' ? '✓ Cumpridas' : sessao.tarefasCumpridas === 'parcial' ? '~ Parcialmente' : '✗ Não cumpridas' %>
+        </span>
+        <% } %>
+      </div>
+      <% } %>
+
+      <% if (sessao.planejamentoProxima) { %>
+      <div class="side-block">
+        <h4>Próxima Sessão</h4>
+        <p class="small"><%= sessao.planejamentoProxima %></p>
+      </div>
+      <% } %>
+
+      <% if (sessao.objetivos) { %>
+      <div class="side-block">
+        <h4>Objetivos</h4>
+        <p class="small"><%= sessao.objetivos %></p>
+      </div>
+      <% } %>
+
+      <% if (sessao.documentos && sessao.documentos.length > 0) { %>
+      <div class="side-block">
+        <h4>Documentos</h4>
+        <% sessao.documentos.forEach(doc => { %>
+        <a href="/uploads/sessoes/<%= doc.arquivo %>" target="_blank" class="doc-item"><i class="fas fa-file"></i> <%= doc.nome %></a>
+        <% }) %>
+      </div>
+      <% } %>
+    </div>
+  </div>
+</div>
